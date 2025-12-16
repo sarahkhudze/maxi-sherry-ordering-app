@@ -26,19 +26,19 @@ sealed class MenuItem(
      * Getter method for price.
      * Includes formatting.
      */
-    data class EntreeItem(
+    data class StarterItem(
         override val name: String,
         override val description: String,
         override val price: Double
     ) : MenuItem(name, description, price)
 
-    data class SideDishItem(
+    data class MainItem(
         override val name: String,
         override val description: String,
         override val price: Double
     ) : MenuItem(name, description, price)
 
-    data class AccompanimentItem(
+    data class DessertItem(
         override val name: String,
         override val description: String,
         override val price: Double

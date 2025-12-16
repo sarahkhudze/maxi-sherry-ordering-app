@@ -131,9 +131,9 @@ fun OrderSubCost(
 fun CheckoutScreenPreview() {
     CheckoutScreen(
         orderUiState = OrderUiState(
-            entree = DataSource.entreeMenuItems[0],
-            sideDish = DataSource.sideDishMenuItems[0],
-            accompaniment = DataSource.accompanimentMenuItems[0],
+            entree = DataSource.starterMenuItems[0],
+            accompaniment = DataSource.dessertMenuItems[0],
+            sideDish = DataSource.mainMenuItems[0],
             itemTotalPrice = 15.00,
             orderTax = 1.00,
             orderTotalPrice = 16.00

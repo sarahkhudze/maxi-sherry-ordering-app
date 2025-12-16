@@ -25,21 +25,25 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.lunchtray.R
 import com.example.lunchtray.datasource.DataSource
 import com.example.lunchtray.model.MenuItem
-import com.example.lunchtray.model.MenuItem.SideDishItem
+import com.example.lunchtray.model.MenuItem.MainItem
 
 @Composable
 fun SideDishMenuScreen(
-    options: List<SideDishItem>,
+    options: List<MainItem>,
     onCancelButtonClicked: () -> Unit,
     onNextButtonClicked: () -> Unit,
-    onSelectionChanged: (SideDishItem) -> Unit,
+    onSelectionChanged: (MainItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
     BaseMenuScreen(
         options = options,
         onCancelButtonClicked = onCancelButtonClicked,
         onNextButtonClicked = onNextButtonClicked,
-        onSelectionChanged = onSelectionChanged as (MenuItem) -> Unit,
+        onSelectionChanged = { menuItem ->
+            if (menuItem is MainItem) {
+                onSelectionChanged(menuItem)
+            }
+        },
         modifier = modifier
     )
 }
@@ -48,7 +52,7 @@ fun SideDishMenuScreen(
 @Composable
 fun SideDishMenuPreview(){
     SideDishMenuScreen(
-        options = DataSource.sideDishMenuItems,
+        options = DataSource.mainMenuItems,
         onNextButtonClicked = {},
         onCancelButtonClicked = {},
         onSelectionChanged = {},

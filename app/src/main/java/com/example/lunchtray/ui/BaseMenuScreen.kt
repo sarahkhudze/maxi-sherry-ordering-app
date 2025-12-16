@@ -38,7 +38,8 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import com.example.lunchtray.R
 import com.example.lunchtray.model.MenuItem
-
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 @Composable
 fun BaseMenuScreen(
     options: List<MenuItem>,
@@ -47,10 +48,12 @@ fun BaseMenuScreen(
     onNextButtonClicked: () -> Unit = {},
     onSelectionChanged: (MenuItem) -> Unit,
 ) {
-
     var selectedItemName by rememberSaveable { mutableStateOf("") }
 
-    Column(modifier = modifier) {
+    Column(
+        modifier = modifier
+            .verticalScroll(rememberScrollState()) // ← ADD SCROLL HERE
+    ) {
         options.forEach { item ->
             val onClick = {
                 selectedItemName = item.name
@@ -60,10 +63,11 @@ fun BaseMenuScreen(
                 item = item,
                 selectedItemName = selectedItemName,
                 onClick = onClick,
-                modifier = Modifier.selectable(
-                    selected = selectedItemName == item.name,
-                    onClick = onClick
-                )
+                modifier = Modifier
+                    .selectable(
+                        selected = selectedItemName == item.name,
+                        onClick = onClick
+                    )
                     .padding(
                         start = dimensionResource(R.dimen.padding_medium),
                         end = dimensionResource(R.dimen.padding_medium),
@@ -74,11 +78,10 @@ fun BaseMenuScreen(
         MenuScreenButtonGroup(
             selectedItemName = selectedItemName,
             onCancelButtonClicked = onCancelButtonClicked,
-            onNextButtonClicked = {
-                // Assert not null bc next button is not enabled unless selectedItem is not null.
-                onNextButtonClicked()
-            },
-            modifier = Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.padding_medium))
+            onNextButtonClicked = onNextButtonClicked,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(dimensionResource(R.dimen.padding_medium))
         )
     }
 }

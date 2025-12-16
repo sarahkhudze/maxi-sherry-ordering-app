@@ -16,10 +16,9 @@
 package com.example.lunchtray.ui
 
 import androidx.lifecycle.ViewModel
-import com.example.lunchtray.model.MenuItem
-import com.example.lunchtray.model.MenuItem.AccompanimentItem
-import com.example.lunchtray.model.MenuItem.EntreeItem
-import com.example.lunchtray.model.MenuItem.SideDishItem
+import com.example.lunchtray.model.MenuItem.DessertItem
+import com.example.lunchtray.model.MenuItem.MainItem
+import com.example.lunchtray.model.MenuItem.StarterItem
 import com.example.lunchtray.model.OrderUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,42 +33,50 @@ class OrderViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(OrderUiState())
     val uiState: StateFlow<OrderUiState> = _uiState.asStateFlow()
 
-    fun updateEntree(entree: EntreeItem) {
-        val previousEntree = _uiState.value.entree
-        updateItem(entree, previousEntree)
+    fun updateEntree(entree: StarterItem) {
+        _uiState.update { currentState ->
+            val previousPrice = currentState.entree?.price ?: 0.0
+            val newTotal = currentState.itemTotalPrice - previousPrice + entree.price
+            val tax = newTotal * taxRate
+            currentState.copy(
+                entree = entree,
+                itemTotalPrice = newTotal,
+                orderTax = tax,
+                orderTotalPrice = newTotal + tax
+            )
+        }
     }
 
-    fun updateSideDish(sideDish: SideDishItem) {
-        val previousSideDish = _uiState.value.sideDish
-        updateItem(sideDish, previousSideDish)
+    fun updateSideDish(sideDish: MainItem) {
+        _uiState.update { currentState ->
+            val previousPrice = currentState.sideDish?.price ?: 0.0
+            val newTotal = currentState.itemTotalPrice - previousPrice + sideDish.price
+            val tax = newTotal * taxRate
+            currentState.copy(
+                sideDish = sideDish,
+                itemTotalPrice = newTotal,
+                orderTax = tax,
+                orderTotalPrice = newTotal + tax
+            )
+        }
     }
 
-    fun updateAccompaniment(accompaniment: AccompanimentItem) {
-        val previousAccompaniment = _uiState.value.accompaniment
-        updateItem(accompaniment, previousAccompaniment)
+    fun updateAccompaniment(accompaniment: DessertItem) {
+        _uiState.update { currentState ->
+            val previousPrice = currentState.accompaniment?.price ?: 0.0
+            val newTotal = currentState.itemTotalPrice - previousPrice + accompaniment.price
+            val tax = newTotal * taxRate
+            currentState.copy(
+                accompaniment = accompaniment,
+                itemTotalPrice = newTotal,
+                orderTax = tax,
+                orderTotalPrice = newTotal + tax
+            )
+        }
     }
 
     fun resetOrder() {
         _uiState.value = OrderUiState()
-    }
-
-    private fun updateItem(newItem: MenuItem, previousItem: MenuItem?) {
-        _uiState.update { currentState ->
-            val previousItemPrice = previousItem?.price ?: 0.0
-            // subtract previous item price in case an item of this category was already added.
-            val itemTotalPrice = currentState.itemTotalPrice - previousItemPrice + newItem.price
-            // recalculate tax
-            val tax = itemTotalPrice * taxRate
-            currentState.copy(
-                itemTotalPrice = itemTotalPrice,
-                orderTax = tax,
-                orderTotalPrice = itemTotalPrice + tax,
-                entree = if (newItem is EntreeItem) newItem else currentState.entree,
-                sideDish = if (newItem is SideDishItem) newItem else currentState.sideDish,
-                accompaniment =
-                    if (newItem is AccompanimentItem) newItem else currentState.accompaniment
-            )
-        }
     }
 }
 

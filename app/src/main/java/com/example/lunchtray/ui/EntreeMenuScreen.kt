@@ -13,8 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 package com.example.lunchtray.ui
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -24,36 +26,43 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.lunchtray.R
 import com.example.lunchtray.datasource.DataSource
-import com.example.lunchtray.model.MenuItem
-import com.example.lunchtray.model.MenuItem.EntreeItem
+import com.example.lunchtray.model.MenuItem.StarterItem
 
 @Composable
 fun EntreeMenuScreen(
-    options: List<EntreeItem>,
+    options: List<StarterItem>,
     onCancelButtonClicked: () -> Unit,
     onNextButtonClicked: () -> Unit,
-    onSelectionChanged: (EntreeItem) -> Unit,
+    onSelectionChanged: (StarterItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Pass the modifier through — BaseMenuScreen will apply it to its scrollable Column
     BaseMenuScreen(
         options = options,
         onCancelButtonClicked = onCancelButtonClicked,
         onNextButtonClicked = onNextButtonClicked,
-        onSelectionChanged = onSelectionChanged as (MenuItem) -> Unit,
+        onSelectionChanged = { item ->
+            // Safe cast: only call if it's a StarterItem (which it always is here)
+            if (item is StarterItem) {
+                onSelectionChanged(item)
+            }
+        },
         modifier = modifier
     )
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
-fun EntreeMenuPreview(){
+fun EntreeMenuPreview() {
+    // For preview, we can use fillMaxSize + padding (scroll handled internally)
     EntreeMenuScreen(
-        options = DataSource.entreeMenuItems,
+        options = DataSource.starterMenuItems,
         onCancelButtonClicked = {},
         onNextButtonClicked = {},
         onSelectionChanged = {},
         modifier = Modifier
+            .fillMaxSize()
             .padding(dimensionResource(R.dimen.padding_medium))
-            .verticalScroll(rememberScrollState())
+        // ❌ No need for .verticalScroll() here — BaseMenuScreen handles it
     )
 }

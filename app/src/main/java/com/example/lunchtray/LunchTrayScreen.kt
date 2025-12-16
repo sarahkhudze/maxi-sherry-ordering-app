@@ -49,6 +49,7 @@ import com.example.lunchtray.ui.StartOrderScreen
 
 enum class LunchTrayScreen(@StringRes val title: Int) {
     Start(title = R.string.app_name),
+
     Entree(title = R.string.choose_entree),
     SideDish(title = R.string.choose_side_dish),
     Accompaniment(title = R.string.choose_accompaniment),
@@ -84,15 +85,11 @@ fun LunchTrayAppBar(
 
 @Composable
 fun LunchTrayApp() {
-    //Create NavController
     val navController = rememberNavController()
-    // Get current back stack entry
     val backStackEntry by navController.currentBackStackEntryAsState()
-    // Get the name of the current screen
     val currentScreen = LunchTrayScreen.valueOf(
         backStackEntry?.destination?.route ?: LunchTrayScreen.Start.name
     )
-    // Create ViewModel
     val viewModel: OrderViewModel = viewModel()
 
     Scaffold(
@@ -116,50 +113,43 @@ fun LunchTrayApp() {
                     onStartOrderButtonClicked = {
                         navController.navigate(LunchTrayScreen.Entree.name)
                     },
-                    modifier = Modifier
-                        .fillMaxSize()
+                    modifier = Modifier.fillMaxSize()
                 )
             }
 
             composable(route = LunchTrayScreen.Entree.name) {
                 EntreeMenuScreen(
-                    options = DataSource.entreeMenuItems,
+                    options = DataSource.starterMenuItems, // List<StarterItem>
                     onCancelButtonClicked = {
                         viewModel.resetOrder()
                         navController.popBackStack(LunchTrayScreen.Start.name, inclusive = false)
                     },
                     onNextButtonClicked = {
-                        navController.navigate(LunchTrayScreen.SideDish.name)
+                        navController.navigate(LunchTrayScreen.SideDish.name) // ✅ Go to SideDish next
                     },
-                    onSelectionChanged = { item ->
-                        viewModel.updateEntree(item)
-                    },
-                    modifier = Modifier
-                        .verticalScroll(rememberScrollState())
+                    onSelectionChanged = { item -> viewModel.updateEntree(item) },
+                    modifier = Modifier.fillMaxSize()
                 )
             }
 
             composable(route = LunchTrayScreen.SideDish.name) {
                 SideDishMenuScreen(
-                    options = DataSource.sideDishMenuItems,
+                    options = DataSource.mainMenuItems, // List<MainItem> → CORRECT
                     onCancelButtonClicked = {
                         viewModel.resetOrder()
                         navController.popBackStack(LunchTrayScreen.Start.name, inclusive = false)
                     },
                     onNextButtonClicked = {
-                        navController.navigate(LunchTrayScreen.Accompaniment.name)
+                        navController.navigate(LunchTrayScreen.Accompaniment.name) // ✅ Then to Accompaniment
                     },
-                    onSelectionChanged = { item ->
-                        viewModel.updateSideDish(item)
-                    },
-                    modifier = Modifier
-                        .verticalScroll(rememberScrollState())
+                    onSelectionChanged = { item -> viewModel.updateSideDish(item) },
+                    modifier = Modifier.fillMaxSize()
                 )
             }
 
             composable(route = LunchTrayScreen.Accompaniment.name) {
                 AccompanimentMenuScreen(
-                    options = DataSource.accompanimentMenuItems,
+                    options = DataSource.dessertMenuItems, // List<DessertItem> → MUST match!
                     onCancelButtonClicked = {
                         viewModel.resetOrder()
                         navController.popBackStack(LunchTrayScreen.Start.name, inclusive = false)
@@ -167,13 +157,12 @@ fun LunchTrayApp() {
                     onNextButtonClicked = {
                         navController.navigate(LunchTrayScreen.Checkout.name)
                     },
-                    onSelectionChanged = { item ->
-                        viewModel.updateAccompaniment(item)
-                    },
-                    modifier = Modifier
-                        .verticalScroll(rememberScrollState())
+                    onSelectionChanged = { item -> viewModel.updateAccompaniment(item) },
+                    modifier = Modifier.fillMaxSize()
                 )
             }
+
+
 
             composable(route = LunchTrayScreen.Checkout.name) {
                 CheckoutScreen(
@@ -187,7 +176,7 @@ fun LunchTrayApp() {
                         navController.popBackStack(LunchTrayScreen.Start.name, inclusive = false)
                     },
                     modifier = Modifier
-                        .verticalScroll(rememberScrollState())
+                        .fillMaxSize()
                         .padding(
                             start = dimensionResource(R.dimen.padding_medium),
                             end = dimensionResource(R.dimen.padding_medium),
